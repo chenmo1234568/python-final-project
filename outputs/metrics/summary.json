@@ -1,0 +1,129 @@
+{
+  "seed": 20261215,
+  "summary": {
+    "n_raw": 1408,
+    "n_analysis": 1401,
+    "n_excluded": 7,
+    "events": 522,
+    "prevalence": 0.37259100642398285,
+    "n_institutions": 7,
+    "age_mean": 20.94503925767309,
+    "age_sd": 4.428379905534692,
+    "female_pct": 83.08351177730194,
+    "white_pct": 86.15274803711634,
+    "undergrad_pct": 86.0813704496788,
+    "institution_counts": {
+      "A": 496,
+      "B": 213,
+      "C": 29,
+      "D": 401,
+      "E": 129,
+      "Other": 118,
+      "Missing": 15
+    }
+  },
+  "split": {
+    "n_train": 980,
+    "events_train": 365,
+    "n_test": 421,
+    "events_test": 157
+  },
+  "models": {
+    "logistic": {
+      "auc": 0.818809110210384,
+      "auc_ci_low": 0.7779441179497775,
+      "auc_ci_high": 0.8596741024709906,
+      "brier": 0.16565492515308317,
+      "brier_skill": 0.2916221629739043,
+      "calibration_intercept": 0.07062674230631526,
+      "calibration_slope": 1.105618129790454,
+      "calibration_slope_intercept": 0.12132230247677758,
+      "threshold": 0.3424376474270591,
+      "tp": 119,
+      "tn": 192,
+      "fp": 72,
+      "fn": 38,
+      "sensitivity": 0.7579617834394905,
+      "specificity": 0.7272727272727273,
+      "ppv": 0.6230366492146597,
+      "npv": 0.8347826086956521,
+      "flag_rate": 0.45368171021377673,
+      "model_label": "Logistic 回归",
+      "cv_auc": 0.8182782046998551,
+      "best_params": {
+        "clf__C": 0.03
+      }
+    },
+    "random_forest": {
+      "auc": 0.8234655471916617,
+      "auc_ci_low": 0.7832825561129901,
+      "auc_ci_high": 0.8636485382703332,
+      "brier": 0.16573083732249042,
+      "brier_skill": 0.2912975454092954,
+      "calibration_intercept": 0.07820196610025833,
+      "calibration_slope": 1.3498244008778706,
+      "calibration_slope_intercept": 0.2677458519963848,
+      "threshold": 0.31936731426314047,
+      "tp": 124,
+      "tn": 181,
+      "fp": 83,
+      "fn": 33,
+      "sensitivity": 0.7898089171974523,
+      "specificity": 0.6856060606060606,
+      "ppv": 0.5990338164251208,
+      "npv": 0.8457943925233645,
+      "flag_rate": 0.4916864608076009,
+      "model_label": "随机森林",
+      "cv_auc": 0.8116137654527229,
+      "best_params": {
+        "max_depth": 3,
+        "max_features": "sqrt",
+        "min_samples_leaf": 10
+      }
+    },
+    "gradient_boosting": {
+      "auc": 0.8168186643505113,
+      "auc_ci_low": 0.77636465298021,
+      "auc_ci_high": 0.8572726757208127,
+      "brier": 0.1674314809027887,
+      "brier_skill": 0.2840252097401281,
+      "calibration_intercept": 0.08729784607173315,
+      "calibration_slope": 1.0380556116188733,
+      "calibration_slope_intercept": 0.10831247481876696,
+      "threshold": 0.411433420568405,
+      "tp": 103,
+      "tn": 215,
+      "fp": 49,
+      "fn": 54,
+      "sensitivity": 0.6560509554140127,
+      "specificity": 0.8143939393939394,
+      "ppv": 0.6776315789473685,
+      "npv": 0.7992565055762082,
+      "flag_rate": 0.36104513064133015,
+      "model_label": "梯度提升树",
+      "cv_auc": 0.8031317518654639,
+      "best_params": {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "max_iter": 200,
+        "min_samples_leaf": 20
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "model": "random_forest",
+      "delta_auc": 0.004656436981277601,
+      "ci_low": -0.007742897090811933,
+      "ci_high": 0.017055771053367134,
+      "p": 0.46170424830627155
+    },
+    {
+      "model": "gradient_boosting",
+      "delta_auc": -0.001990445859872736,
+      "ci_low": -0.015991246263940495,
+      "ci_high": 0.012010354544195022,
+      "p": 0.7805200612836654
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\caption{三种模型在训练集 OOF 选定阈值下的测试集操作特征}
+\label{tab:operating}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+模型 & 阈值 & 灵敏度 & 特异度 & PPV & NPV & 标记人数（\%） & TP/FP \\
+\midrule
+Logistic 回归 & 0.342 & 75.8 & 72.7 & 62.3 & 83.5 & 191 (45.4) & 119/72 \\
+随机森林 & 0.319 & 79.0 & 68.6 & 59.9 & 84.6 & 207 (49.2) & 124/83 \\
+梯度提升树 & 0.411 & 65.6 & 81.4 & 67.8 & 79.9 & 152 (36.1) & 103/49 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\begin{minipage}{0.94\linewidth}\footnotesize
+注：阈值由训练集 5 折交叉验证的 OOF 预测按 Youden 指数选取，测试集仅用于最终评估；测试集共 421 人、157 个事件。灵敏度、特异度、PPV、NPV 的单位为 \%；TP/FP 分别为真阳性与假阳性人数。
+\end{minipage}
+\end{table}

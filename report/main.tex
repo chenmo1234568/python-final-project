@@ -1,0 +1,317 @@
+% !TEX program = xelatex
+% 2026 秋《基于Python的问题解析》期末大作业
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage[top=2.1cm,bottom=2.0cm,left=2.2cm,right=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,graphicx,float,tabularx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black]{hyperref}
+
+\linespread{1.14}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.24em}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\renewcommand{\arraystretch}{1.06}
+\graphicspath{{../outputs/figures/}}
+
+\definecolor{accent}{HTML}{2F5597}
+\definecolor{codeblue}{HTML}{2F5597}
+\definecolor{codegray}{HTML}{666666}
+\definecolor{codebg}{HTML}{F7F7F7}
+
+\newcommand{\githuburl}{https://github.com/chenmo1234568/python-final-project}
+\newcommand{\figref}[1]{图~\ref{#1}}
+\newcommand{\tabref}[1]{表~\ref{#1}}
+
+\ctexset{
+  section/format = {\large\bfseries\raggedright},
+  section/aftername = {\quad},
+  subsection/format = {\normalsize\bfseries\raggedright},
+  subsection/aftername = {\quad},
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\color{codegray}《基于Python的问题解析》期末大作业}
+\fancyhead[R]{\small\color{codegray}费戈\quad 2026104375}
+\fancyfoot[C]{\small\thepage}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codeblue}\bfseries,
+  commentstyle=\color{codegray},
+  stringstyle=\color{teal!60!black},
+  frame=single,
+  rulecolor=\color{black!18},
+  backgroundcolor=\color{codebg},
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{codegray},
+  numbersep=6pt,
+  xleftmargin=1.6em,
+  framexleftmargin=1.4em,
+  aboveskip=6pt,
+  belowskip=6pt,
+}
+
+\hypersetup{pdftitle={基于Python的大学生自杀风险筛查数据解析与预测},
+  pdfsubject={2026秋《基于Python的问题解析》期末大作业},
+  pdfauthor={费戈 2026104375}}
+
+\begin{document}
+
+% ---------------------------------------------------------------------------
+% 封面
+% ---------------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.1cm}
+\begin{flushleft}
+{\color{accent}\large\bfseries 2026 秋《基于Python的问题解析》期末大作业}\\[1.1cm]
+{\fontsize{30}{38}\selectfont\bfseries 基于Python的大学生\\[0.25em] 自杀风险筛查数据解析与预测}\\[0.8cm]
+{\Large 基于英国大学生心理健康数据的横断面研究}\\[2.4cm]
+{\large 费戈}\\[0.3cm]
+{\large 学号：2026104375}\\[0.3cm]
+{\large 2026 年 12 月}
+\end{flushleft}
+\vfill
+{\small\color{codegray}
+数据来源：Akram 等（2023），\emph{Scientific Data} 10:621；figshare DOI: 10.6084/m9.figshare.24052236.v2（CC BY 4.0）\\
+项目与复现材料：\url{\githuburl}}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+% ---------------------------------------------------------------------------
+% 摘要
+% ---------------------------------------------------------------------------
+\section*{摘要}
+\addcontentsline{toc}{section}{摘要}
+
+本文围绕大学生自杀风险筛查中的识别与预测问题，使用公开的英国大学生心理健康调查数据，完成从数据审计、探索性分析到机器学习建模的完整 Python 分析流程。研究以 SBQ-R 筛查阳性（总分 $\geq 7$）为结局，纳入年龄、性别、本科在读、White 族裔、孤独、失眠严重度、感知压力、PHQ-8、GAD-7 与 PQ-16 共十个预测变量，比较 Logistic 回归、随机森林与梯度提升树在统一训练—测试划分上的表现。原始数据共 1,408 条记录，剔除 7 条关键字段缺失或编码不适用的记录后保留 1,401 条，其中 522 条（37.3\%）为筛查阳性。Logistic 回归的测试集 AUC 为 0.819（95\% CI 0.778--0.860），Brier 分数为 0.166，校准斜率为 1.11；随机森林的测试集 AUC 为 0.823（0.783--0.864），但交叉验证 AUC 为 0.812、校准斜率为 1.35；梯度提升树的测试集 AUC 为 0.817（0.776--0.857）。三种模型的 AUC 差异均无统计学意义，Logistic 回归在交叉验证、校准与简洁性之间更为均衡。分析同时揭示了 PHQ-9 条目 9 与结局的内容重叠，强调预测结果只能用于筛查分层与需求评估，不能解释为因果效应或个体自杀预测。
+
+\vspace{0.2em}
+\noindent\textbf{关键词：}大学生心理健康；自杀风险筛查；探索性数据分析；机器学习；模型比较；Python
+
+% ---------------------------------------------------------------------------
+\section{问题背景与问题提出}
+\label{sec:intro}
+
+大学生心理健康问题具有较高的发生率和显著的长期后果，而高校心理咨询与支持资源通常有限。实际筛查中，学生往往同时完成抑郁、焦虑、失眠、孤独、压力等多个自评量表，工作人员需要在有限时间内判断哪些学生应优先获得进一步访谈或转介。自杀行为问卷修订版（Suicidal Behaviors Questionnaire-Revised，SBQ-R）因其简洁性被广泛用于自杀风险筛查，但筛查阳性并不等于临床诊断，且不同量表的条目可能存在内容重叠。因而，一个具有现实价值的问题是：在常规自评信息中，哪些因素与筛查阳性相关，哪些因素能够在统计上提供额外的识别信息，以及这些信息能否支持一个可解释、可复现的预测模型。
+
+既有研究多以单一量表或单个风险因素为中心，较少在同一数据集中同时比较可干预因素、症状量表与机器学习模型。随着数据科学工具在心理健康研究中的普及，研究者可以更系统地处理缺失、审计条目质量、比较不同算法的判别力与校准，并评估模型在什么范围内可以被使用。然而，机器学习模型在小样本表格数据上的优势并不稳固：灵活模型可能拟合噪声，交叉验证与测试集表现可能不一致，校准与阈值选择也会影响实际使用。因此，本文不把“更复杂的模型”预设为更优解，而是将模型比较本身作为问题的一部分，关注可复现的评估协议与模型行为的解释。
+
+本文使用 Akram 等（2023）公开发表的英国大学生心理健康数据，围绕三个层次展开。第一个层次是数据质量与样本结构：原始数据的字段、缺失、排除规则、院校分布与量表特征分别是什么，哪些数据问题会影响后续建模。第二个层次是探索性分析与预测建模：人口学变量、可干预因素（孤独、失眠严重度、感知压力）和症状量表（PHQ-8、GAD-7、PQ-16）在筛查阳性组与阴性组之间如何分布，它们能否为 SBQ-R 筛查阳性提供判别信息，校准和阈值操作特征如何。第三个层次是算法比较：Logistic 回归、随机森林与梯度提升树在统一训练—测试划分下的判别力、校准和错误结构有何差异，调参是否改变模型排序，模型选择应依据哪些证据。
+
+需要强调的是，本文的分析目标是“在当前时点的筛查分层与需求评估”，不是因果效应估计，也不是对未来自杀行为或临床诊断的预测。所有变量与结局在同一时点测量，研究设计为横断面观察性研究；因此本文使用“关联”“判别”“预测”等表述，而不使用“导致”“降低风险”等因果语言。与此同时，作为《基于Python的问题解析》课程的期末项目，本文不仅报告分析结果，也展示面向对象的 Python 实现：通过自定义数据容器类封装加载、校验与清洗，通过自定义异常处理数据与模型错误，通过函数和类方法组织可复用的分析流程，并以单元测试验证关键行为。
+
+% ---------------------------------------------------------------------------
+\section{数据来源与数据质量}
+\label{sec:data}
+
+\subsection{数据来源与变量定义}
+
+本文使用 Akram 等（2023）发表于 \emph{Scientific Data} 的英国大学生心理健康数据集（文章编号 10:621，DOI: \texttt{10.1038/s41597-023-02520-5}），数据版本为 figshare 记录 v2（DOI: \texttt{10.6084/m9.figshare.24052236.v2}，许可协议为 CC BY 4.0）。调查于 2018 年 9 月至 2019 年 7 月通过在线问卷完成，覆盖五所英国大学及其他院校，共获得 1,408 份完整应答。数据包含 SBQ-R、PHQ-9、GAD-7、SCI、PSS、UCLA-3、PQ-16 与 MDQ 等量表，以及年龄、性别、族裔、课程层次和院校等人口学变量。原始发布包中的院校自由文本字段包含少量可识别信息，因此本项目不分发原始字段，仅使用去标识的派生分析数据；处理后的数据、字段说明与复现脚本见 GitHub 仓库（\url{\githuburl}），原始数据可通过上述 DOI 获取。
+
+研究的结局变量为 SBQ-R 总分是否达到 7 分，即 $Y=1$ 表示筛查阳性、$Y=0$ 表示阴性。SBQ-R 用于识别自杀风险，但其阈值来自非临床样本，不能替代临床评估；本数据中筛查阳性率为 37.3\%，明显高于一般人群，因而后文的 PPV 与阈值解释都依赖于这一样本构成。预测变量共十个：年龄（按 5 岁为单位）、女性、本科在读、White 族裔、孤独（UCLA-3 总分）、失眠严重度（$32-\mathrm{SCI}$，分值越高表示失眠越重）、感知压力（PSS-10 总分）、抑郁症状（PHQ-8 总分）、焦虑症状（GAD-7 总分）与精神病样体验（PQ-16 总分）。PHQ-8 由 PHQ-9 去掉第 9 题（自杀/自伤意念）得到，第 9 题单独保留用于条目泄漏审计；这一处理避免了把与结局内容高度重叠的条目直接放入主模型。各量表的取值范围、均值和标准差见\tabref{tab:sample}。
+
+\subsection{样本筛选与数据质量}
+
+原始数据 1,408 条记录中，有 7 条因关键字段缺失或编码不适用而被排除：SBQ-R 缺失 2 条、年龄缺失 2 条、PQ-16 缺失 2 条、性别编码为“不愿报告”1 条；院校缺失的 15 条记录保留，并在分析中标记为“Missing”。最终主分析样本为 1,401 条，占原始记录的 99.5\%，其中筛查阳性 522 条（37.3\%），阴性 879 条。样本平均年龄为 20.9 岁（标准差 4.4），女性 83.1\%，White 族裔 86.2\%，本科在读 86.1\%。五所大学分别有 496、213、29、401、129 人，其他院校 118 人，院校缺失 15 人。需要说明的是，这是一份自愿参与、以女性和 White 学生为主的在线样本，不能代表英国大学生总体；院校 C 仅 29 人，院校缺失仅 15 人，相关分组结果只作描述性参考。
+
+本项目将数据质量检查写入 Python 类 \texttt{StudentMentalHealthDataset}，而不是在脚本中零散判断。该类在加载后检查字段完整性、\texttt{row\_id} 唯一性、结局取值、连续变量范围和排除标记；若字段缺失则抛出 \texttt{SchemaError}，若取值越界或结局编码异常则抛出 \texttt{DataQualityError}，若文件不存在或无法解析则抛出 \texttt{DataLoadError}。清洗阶段仅保留 \texttt{included\_primary=1} 的记录，并再次检查建模所需字段无缺失。这样的设计使数据问题在进入建模之前就被显式暴露，避免“静默删除”或把错误数据带入训练。
+
+\input{tables/table1_sample.tex}
+
+% ---------------------------------------------------------------------------
+\section{探索性数据分析}
+\label{sec:eda}
+
+\subsection{数据基本信息与清洗过程}
+
+除上述排除规则外，原始数据的主要缺失集中在年龄（2 条）、SBQ-R（2 条）、PQ-16（2 条）与院校（15 条）；建模所需字段在主分析样本中没有缺失。数据中不存在完全重复的行，\texttt{row\_id} 唯一。发布版对少数条目缺失采用了可用条目计分；主分析沿用发布版总分，在建模前检查关键字段完整性，不再另行插补，并在探索性分析中保留对部分总分的敏感性认识。上述处理不改变本文的样本量，但提示：在更严格的研究中，应按量表手册处理条目缺失，并报告缺失机制与敏感性分析。
+
+量表分布方面，PHQ-8 均值为 9.7（标准差 6.2），GAD-7 为 9.2（6.1），PSS-10 为 20.9（7.2），UCLA-3 孤独为 45.9（12.3），失眠严重度为 14.3（7.4），PQ-16 为 4.2（3.5），SBQ-R 为 6.2（3.7）。这些均值与原始数据描述基本一致，说明派生变量与量表计分方向正确。需要强调，量表的临床阈值与统计分段具有不同含义：例如 PHQ-9 $\geq 10$、GAD-7 $\geq 10$ 为常用筛查阈值，而 PSS-10 与 UCLA-3 在本数据中并无统一的临床切点；本文因此以连续变量进入模型，而不把量表简单二值化。
+
+\subsection{结局分布与院校差异}
+
+\figref{fig:overview}A 给出 SBQ-R 总分的分布。分布呈明显右偏，3--6 分集中了大量学生，7 分以上人数迅速下降但仍有相当规模；以 7 分为阈值时，筛查阳性率为 37.3\%。这一比例明显高于一般人群的自杀风险筛查阳性率，说明本样本具有较高的筛查负担，也提示后文的 PPV 不能直接外推到其他学校或一般人群。\figref{fig:overview}B 比较了各院校的筛查阳性比例：五所大学在 27.6\%--38.2\% 之间，其他院校为 39.8\%，院校缺失组为 53.3\%（仅 15 人）。院校间存在可见差异，但院校 C 仅 29 人、缺失组仅 15 人，置信区间很宽；因此只能谨慎地认为“不同院校的筛查负担可能不同”，不能据此判断院校效应或进行院校排名。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{fig1_overview.pdf}
+\caption{筛查阳性分布与院校差异。（A）SBQ-R 总分分布与 $\geq 7$ 阈值；（B）各院校筛查阳性比例及 95\% Wilson 置信区间。}
+\label{fig:overview}
+\end{figure}
+
+\subsection{组间差异、相关结构与条目重叠}
+
+\figref{fig:differences}A 以标准化均值差（standardized mean difference，SMD）展示各预测变量在阳性组与阴性组之间的差异。人口学变量的差异很小：年龄 0.12、女性 0.06、本科 $-0.05$、White 族裔 $-0.01$；而量表差异明显：PHQ-8 为 1.18、孤独与压力均为 1.04、GAD-7 为 0.97、PQ-16 为 0.88、失眠严重度为 0.81。\figref{fig:differences}B 进一步给出四个关键变量在两组内的标准化分布：阳性组整体右移，但两组分布仍有较大重叠。高 SMD 说明“组间平均水平有差异”，并不等于“单一切点就能把个体分开”；这正是需要使用概率模型而非单一阈值规则的原因。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{fig3_differences.pdf}
+\caption{预测变量的组间差异与分布。（A）各变量的标准化均值差（阳性组减阴性组）；（B）孤独、失眠严重度、感知压力与 PHQ-8 在两组内的标准化分布。}
+\label{fig:differences}
+\end{figure}
+
+相关结构进一步说明了预测变量之间的共享信息。\figref{fig:associations}A 显示，PHQ-8 与 GAD-7 的 Pearson 相关系数为 0.77，与 PSS-10 为 0.75；孤独与压力为 0.61，与 PHQ-8 为 0.63；各症状量表之间存在中等至较强的相关。这意味着，多变量模型中的系数不能简单解释为“某个量表的独立作用”，也意味着不同量表对同一“一般痛苦”维度存在重复测量。\figref{fig:associations}B 展示了 PHQ-9 条目 9 的分布：在 SBQ-R 阴性组中，条目 9 大于 0 的比例仅为 8.8\%；在阳性组中则达到 63.0\%，总体为 29.0\%。条目 9 与 SBQ-R 总分的相关系数为 0.70，条目 9 与 SBQ-R 的内容重叠提示：若将条目 9 放入主模型，模型可能通过“同义条目”获得虚高的判别力。本文因此在主模型中排除条目 9，并在后文将其作为泄漏审计单独讨论。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{fig2_associations.pdf}
+\caption{相关结构与 PHQ-9 条目 9 的分布。（A）SBQ-R、各症状量表与条目 9 的 Pearson 相关矩阵；（B）条目 9 在 SBQ-R 阴性/阳性组中的分布。}
+\label{fig:associations}
+\end{figure}
+
+综合来看，EDA 给出两点直接启示。其一，人口学变量的组间差异很小，若仅依靠年龄、性别、课程层次与族裔，难以识别筛查阳性学生；其二，症状量表与可干预因素具有更强的组间差异，但彼此高度相关且与结局存在条目重叠，因此模型比较必须同时关注判别力、校准与可解释性，不能只看 AUC。上述判断构成了后续特征集与模型评估设计的依据。
+
+% ---------------------------------------------------------------------------
+\section{方法设计与Python实现}
+\label{sec:method}
+
+\subsection{分析框架与评估协议}
+
+本文将问题定义为二分类预测：给定十个预测变量，估计学生当前 SBQ-R 筛查阳性的概率。数据按院校 $\times$ 结局进行分层，以 70/30 比例划分训练集与测试集，随机种子固定为 20261215。训练集 980 人（事件 365），测试集 421 人（事件 157）。训练集用于特征标准化、超参数搜索与阈值选择；测试集仅在最终评估时使用一次。Logistic 回归的标准化参数只在训练集上估计，树模型不需要标准化；所有模型使用同一组特征，以避免“某个模型用了更多信息”造成的不公平比较。主模型排除 PHQ-9 条目 9，目的是避免与结局的内容重叠；条目 9 的作用将在讨论部分作为泄漏审计单独分析。
+
+模型比较使用三类指标。判别力以 ROC AUC 及 DeLong 95\% 置信区间衡量；整体误差以 Brier 分数衡量，Brier 越接近 0 越好；校准以校准截距（理想值为 0）与校准斜率（理想值为 1）衡量，斜率大于 1 表示预测值相对“过于保守、分布过窄”，斜率小于 1 表示预测值“过于分散”。在操作层面，训练集 OOF 预测用于选择 Youden 阈值，再在测试集上报告灵敏度、特异度、PPV 与 NPV。模型间 AUC 差异使用配对 DeLong 检验；由于测试集仅 421 人，检验效能有限，因此本文同时报告置信区间与交叉验证结果，避免过度解读单一的显著性判断。
+
+\subsection{面向对象的Python实现}
+
+项目按职责划分为配置（\texttt{config.py}）、异常（\texttt{exceptions.py}）、数据（\texttt{dataset.py}）、模型（\texttt{modeling.py}）、指标（\texttt{metrics.py}）、绘图（\texttt{plotting.py}）与入口（\texttt{run\_analysis.py}）等模块，并在 \texttt{tests/} 中提供单元测试。这样的组织方式使数据校验、调参、评估与绘图相互解耦：更改模型或图形不需要改写数据加载逻辑，新增模型也只需在模型规格中注册。项目入口 \texttt{run\_analysis.py} 依次调用数据类、划分函数、模型类与绘图函数，完整流程可在一条命令中复现。
+
+数据容器类 \texttt{StudentMentalHealthDataset} 封装了加载、校验、清洗与描述性输出。其 \texttt{load()} 方法捕获文件不存在、空文件、解析错误等异常并转换为自定义异常；\texttt{\_validate()} 检查字段、结局编码、重复与取值范围；\texttt{clean()} 应用排除规则并再次检查建模字段的缺失。除数据类外，项目还定义了 \texttt{ProjectError} 及其子类 \texttt{DataLoadError}、\texttt{SchemaError}、\texttt{DataQualityError}、\texttt{ModelConfigurationError} 与 \texttt{ModelingError}，使调用者可以区分“文件读不到”“字段不匹配”“数据取值有问题”和“模型配置错误”。下面的代码片段展示了异常层级、类的加载方法以及异常转换的基本写法。
+
+\begin{lstlisting}[language=Python]
+class ProjectError(Exception):
+    """Base class for expected, user-facing project errors."""
+
+class DataLoadError(ProjectError):
+    """File cannot be located, opened or parsed."""
+
+class SchemaError(ProjectError):
+    """Required columns or expected data types are missing."""
+
+class StudentMentalHealthDataset:
+    def load(self):
+        try:
+            raw = pd.read_csv(self.path)
+        except FileNotFoundError as exc:
+            raise DataLoadError(f"data file not found: {self.path}") from exc
+        except (pd.errors.EmptyDataError, pd.errors.ParserError) as exc:
+            raise DataLoadError(f"cannot parse data file: {exc}") from exc
+        self.raw = raw
+        self._validate()          # schema and range checks
+        return self
+
+    def _validate(self):
+        missing = [c for c in REQUIRED_COLUMNS if c not in self.raw.columns]
+        if missing:
+            raise SchemaError("missing required columns: " + ", ".join(missing))
+\end{lstlisting}
+
+第二个类是模型基准类 \texttt{RiskModelBenchmark}。它接收固定的训练集与测试集，维护搜索空间与交叉验证折，提供 \texttt{tune()}、\texttt{evaluate()} 与 \texttt{run()} 三个方法。\texttt{tune()} 在训练集上执行 5 折分层交叉验证的网格搜索；\texttt{evaluate()} 取得最优估计器后，在训练集上用交叉验证产生 OOF 预测以确定 Youden 阈值，再对测试集做一次预测；\texttt{run()} 汇总三个模型的指标、调参记录和配对 DeLong 比较。下面的片段展示了模型类与入口函数之间的调用关系，其中 \texttt{main()} 依次调用数据加载、划分、调参、评估和绘图函数。
+
+\begin{lstlisting}[language=Python]
+class RiskModelBenchmark:
+    def tune(self, name):
+        spec = self.specs[name]
+        search = GridSearchCV(spec["estimator"], spec["param_grid"],
+                              scoring="roc_auc", cv=self._cv, n_jobs=1, refit=True)
+        try:
+            search.fit(self.X_train, self.y_train)
+        except Exception as exc:
+            raise ModelingError(f"tuning failed for {name}: {exc}") from exc
+        self.searches[name] = search
+        return search
+
+    def evaluate(self, name):
+        best = self.tune(name).best_estimator_
+        oof = cross_val_predict(clone(best), self.X_train, self.y_train,
+                                cv=self._cv, method="predict_proba")[:, 1]
+        threshold = youden_threshold(self.y_train, oof)
+        pred = best.predict_proba(self.X_test)[:, 1]
+        return evaluate_predictions(self.y_test, pred, threshold)
+
+def main():
+    ds = StudentMentalHealthDataset().load().clean()
+    train, test = split_dataset(ds.frame)
+    bench = RiskModelBenchmark(train, test)
+    perf, tuning, comparisons = bench.run()
+\end{lstlisting}
+
+异常处理并非只出现在加载环节。模型类在数据划分、模型名称、训练集与测试集重叠、调参失败和预测失败等位置分别抛出 \texttt{ModelConfigurationError}、\texttt{DataQualityError} 或 \texttt{ModelingError}；入口函数捕获 \texttt{ProjectError} 并输出明确的错误信息，而不是让程序以原始堆栈崩溃。单元测试覆盖了正常加载与清洗、文件缺失、字段缺失、结局编码错误、\texttt{row\_id} 重复、分层划分、未知模型和描述表结构等情形；运行 \texttt{python -m unittest discover -s tests -v}，8 项测试全部通过。需要说明的是，测试的作用是验证“错误输入会被明确拒绝”，而不是替代对真实数据的实质性审查；因此项目同时保留了缺失表、排除表和描述表，供研究者核对。
+
+\subsection{模型设定与调参过程}
+
+本文比较三种模型。Logistic 回归使用标准化后的十个特征，目标函数为带 L2 正则的对数损失，正则强度 $C$ 在 $\{0.01, 0.03, 0.1, 0.3, 1, 3, 10\}$ 中搜索；较小的 $C$ 对应较强正则化，有助于在中等样本量下控制系数方差。随机森林使用 300 棵树，\texttt{max\_features} 固定为 \texttt{sqrt}，搜索 \texttt{max\_depth} $\in \{3, 5, \text{不限}\}$ 与 \texttt{min\_samples\_leaf} $\in \{5, 10, 20\}$；较浅的树与较大的叶子节点对应更强的偏差约束。梯度提升树使用 \texttt{max\_iter}=200、\texttt{min\_samples\_leaf}=20，搜索学习率 $\{0.03, 0.05, 0.1\}$ 与深度 $\{2, 3, 5\}$。每个模型在训练集上以 5 折分层交叉验证的 ROC AUC 为评分准则，选取平均验证 AUC 最高的配置，再在整个训练集上重拟合。测试集从未参与调参或阈值选择。
+
+\input{tables/table2_tuning.tex}
+
+调参结果（\tabref{tab:tuning}）显示，三个模型都倾向于“较简单”的配置：Logistic 回归的最优 $C$ 为 0.03，强于默认的 $C=1$；随机森林的最优深度仅为 3，叶子节点最小样本数为 10；梯度提升树的最优学习率为 0.03、深度为 2。这一现象与样本规模相符：训练集 980 人、事件 365 例，十个特征已占据相当的自由度，复杂模型更容易拟合训练噪声。需要指出，交叉验证 AUC 的模型间差异很小（0.805--0.819），且单次划分的测试集只有 421 人，因此调参结果本身不足以支持“某个模型显著更好”；其价值在于确定合理的复杂度范围，并为后续的校准与错误分析提供参照。
+
+% ---------------------------------------------------------------------------
+\section{结果与模型比较}
+\label{sec:results}
+
+\subsection{判别力、校准与阈值操作特征}
+
+\tabref{tab:performance} 汇总了三个模型在测试集上的表现，\figref{fig:models} 给出 ROC 曲线、五分位校准曲线以及交叉验证与测试集 AUC 的对照。Logistic 回归的交叉验证 AUC 为 0.818，测试集 AUC 为 0.819（95\% CI 0.778--0.860）；随机森林的测试集 AUC 最高，为 0.823（0.783--0.864），但交叉验证 AUC 为 0.812；梯度提升树的测试集 AUC 为 0.817（0.776--0.857），交叉验证 AUC 为 0.803。三个模型的测试集 AUC 差异很小：相对 Logistic 回归，随机森林的 $\Delta$AUC 为 $+0.005$（95\% CI $-0.008$ 至 0.017，$p=0.462$），梯度提升树为 $-0.002$（$-0.016$ 至 0.012，$p=0.781$），均未达到统计学显著，也不足以支持“复杂模型更优”的结论。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{fig4_model_comparison.pdf}
+\caption{三种模型的测试集表现。（A）ROC 曲线；（B）五分位校准曲线；（C）训练集交叉验证与测试集 AUC 对照。}
+\label{fig:models}
+\end{figure}
+
+\input{tables/table3_performance.tex}
+
+校准方面，三个模型的 Brier 分数几乎相同（0.166--0.167），但校准斜率有实质差异：Logistic 回归为 1.11、梯度提升树为 1.04，随机森林为 1.35。校准斜率大于 1 意味着随机森林的预测风险分布偏窄，在低风险端可能低估、在高风险端可能高估；这与随机森林在测试集上 AUC 略高但校准较差的现象一致。对于筛查场景，校准的重要性不亚于判别力：如果预测概率被系统性压缩，按固定阈值转介的人数与 PPV 都会偏离预期。因此，Logistic 回归与梯度提升树在“判别力—校准”权衡上比随机森林更稳健，而 Logistic 回归同时具有最好的交叉验证 AUC 与最简洁的模型形式。
+
+\input{tables/table4_operating.tex}
+
+在阈值操作特征上（\tabref{tab:operating}），Logistic 回归在训练集 OOF 选定的 Youden 阈值 0.342 处，测试集灵敏度为 75.8\%、特异度为 72.7\%，PPV 为 62.3\%、NPV 为 83.5\%，在 421 人中标记 191 人（45.4\%），其中 119 人为真阳性、72 人为假阳性，漏掉 38 名阳性者。随机森林的阈值 0.319 处灵敏度更高（79.0\%），但特异度降至 68.6\%，标记 207 人（49.2\%），假阳性 83 人；梯度提升树的阈值 0.411 处灵敏度较低（65.6\%），但特异度升至 81.4\%、PPV 为 67.8\%，标记 152 人（36.1\%）。这些数字表明，模型选择与阈值选择无法脱离服务容量和错误成本：若优先控制漏诊，随机森林或较低阈值更合适；若优先控制误转介，梯度提升树或较高阈值更合适；若希望校准良好、解释简单且交叉验证稳定，Logistic 回归是更稳妥的默认方案。
+
+\subsection{调参对模型行为的影响}
+
+\tabref{tab:tuning} 的结果与\figref{fig:models}C 一起说明了“调参—泛化”的关系。随机森林在训练集上的交叉验证 AUC 低于 Logistic 回归，但测试集 AUC 略高；梯度提升树同样出现“CV 较低、测试集较高”的现象。测试集只有 421 人，且其阳性率为 37.3\%，与训练集接近，因此这一差异更可能来自抽样波动，而不是复杂模型在测试集上出现了实质性改善。从模型选择的角度看，若只依据测试集 AUC，随机森林会被选中；若同时考虑交叉验证、校准与模型复杂度，Logistic 回归更合理。本文因此把 Logistic 回归作为主要参考模型，把随机森林与梯度提升树作为“复杂度是否带来实质收益”的检验，而不是片面追求测试集上的最高 AUC。
+
+进一步观察调参轨迹，可以发现复杂度增加并未稳定提升验证表现。随机森林在深度 3、叶子 10 时交叉验证 AUC 最高（0.813），更深的树与更小的叶子并未带来提升；梯度提升树在深度 2、学习率 0.03 时最高（0.805），提高学习率或深度反而使验证 AUC 下降；Logistic 回归的强正则化（$C=0.03$）也优于弱正则化。这些结果共同指向一个判断：在本数据的十个主要效应特征上，线性可加结构已经能够解释大部分可泛化的信号，复杂模型捕捉到的额外结构在交叉验证中并不稳定。需要保留的另一种可能是，复杂模型在特定亚组或特定阈值下可能有不同的错误结构；这一点将在下一节的错误分析中讨论。
+
+\subsection{因素方向与错误结构}
+
+从 Logistic 回归的标准化系数看，PHQ-8（OR 1.56）、孤独（1.38）、压力（1.33）与 PQ-16（1.33）是最主要的正向因素；失眠严重度（1.19）与 GAD-7（1.16）的正向关联较弱；年龄（每 5 岁，1.12）、女性（0.91）、本科（0.99）与 White 族裔（1.08）接近无效值。由于模型使用了 L2 正则化，且研究为横断面设计，上述 OR 只能作为“在当前数据与当前特征集下与筛查阳性同向的变量”来理解，不能解释为因果效应，也不应据此推导“降低孤独可降低自杀风险”。更稳妥的表述是：孤独、压力、抑郁与精神病样体验是与当前筛查阳性关系最强的维度，其中孤独与压力属于可干预因素，值得在后续纵向研究与干预试验中优先检验；GAD-7 的独立信息较弱，可能与抑郁、压力共享方差有关。
+
+错误结构方面，Logistic 回归在 Youden 阈值下漏掉 38 名阳性者（24.2\%），同时产生 72 名假阳性；在固定阈值下，假阳性与漏诊的数量取决于风险分布，不能仅凭 AUC 决定阈值。若下调阈值以提高灵敏度，特异度与 PPV 会下降，需要转介的学生比例随之上升；具体幅度需要结合目标人群与服务容量重新评估。需要特别强调的是，PPV 高度依赖患病率：本样本的筛查阳性率为 37.3\%，若目标人群的筛查阳性率降至 10\%，在灵敏度与特异度不变的情况下，按 Logistic 回归的 75.8\% 灵敏度与 72.7\% 特异度计算，PPV 将下降到约 24\%，即使模型本身的 AUC 不变。因此，模型不能脱离目标人群的患病率与转介容量来谈“准确率”，也不能把本样本的 PPV 直接外推到其他学校。
+
+% ---------------------------------------------------------------------------
+\section{结论与讨论}
+\label{sec:conclusion}
+
+\subsection{主要结论}
+
+本文围绕大学生自杀风险筛查数据，完成了从数据审计、探索性分析、模型比较到可复现 Python 实现的完整流程。在数据层面，原始样本 1,408 条，排除 7 条后保留 1,401 条，筛查阳性 522 条（37.3\%）；样本以女性、White 族裔与本科生为主，院校间筛查阳性比例存在差异，但部分院校样本量很小，相关比较只能作为描述性证据。在探索性分析层面，人口学变量的组间差异很小，而孤独、压力、抑郁、焦虑、失眠与精神病样体验的组间差异较大，但分布仍有明显重叠；PHQ-9 条目 9 在阳性组中报告比例远高于阴性组，并与 SBQ-R 存在较强相关，提示主模型必须排除该条目，否则会高估抑郁相关信息的独立判别力。
+
+在建模与模型比较层面，Logistic 回归、随机森林与梯度提升树在测试集上的 AUC 分别为 0.819、0.823 与 0.817，差异均无统计学意义；随机森林的测试集 AUC 略高，但交叉验证 AUC 更低、校准斜率偏高（1.35），梯度提升树的特异度较高但灵敏度较低，Logistic 回归则具有最高的交叉验证 AUC、较为合理的校准斜率与最强的可解释性。基于“判别力—校准—复杂度”的综合权衡，本文选择 Logistic 回归作为主要参考模型，并把随机森林与梯度提升树的结果作为“复杂模型是否带来实质增量”的阴性证据，而不是据此宣称某一算法普遍更优。调参结果同样表明，较简单的配置（更强的正则化、较浅的树、较小的学习率）在交叉验证中表现更好，这与中等样本量下的偏差—方差权衡一致。
+
+\subsection{局限与改进方向}
+
+本文的结论受若干限制。数据为横断面、自报、自愿参与的在线调查，无法建立时间先后或因果关系；样本以女性、White 族裔与本科生为主，且仅覆盖五所大学和其他院校，外推性有限。SBQ-R 的 $\geq 7$ 阈值来自非临床样本，不能替代临床诊断，也不能用于预测未来自杀行为或死亡。PHQ-9 条目 9 与结局存在内容重叠；虽然主模型已排除条目 9，但其他量表之间仍有较强相关，且部分量表（如 PSS-10、UCLA-3）缺乏统一临床切点，连续变量模型的结果不能直接转换为临床阈值。模型方面，本文使用单次 70/30 划分，测试集只有 421 人（157 个事件），AUC 置信区间较宽；调参仅在训练集上完成，尚未做外部验证、重复交叉验证或时间验证；随机森林的校准较差，若要在实践中使用，需要重新校准或采用校准后的模型。
+
+后续研究可以从三个方向推进。其一是验证与校准：在另一所大学、另一学年或临床转介样本中做外部验证，报告校准截距、斜率、决策曲线与不同阈值下的操作特征，必要时在验证前重新校准。其二是测量与设计：对 UCLA-3 第 16 条、PHQ-9 条目 9 与 SBQ-R 的条目重叠做条目级分析，开发不依赖同义条目的复合分；采用纵向设计收集后续转介、自伤或自杀尝试等结局，评估模型的时间预测能力。其三是模型与公平性：在更大、更多元的样本中比较正则化回归、树模型与其他算法，报告亚组校准与决策曲线，避免把筛查工具用于惩罚性决策。就课程项目而言，本文的 Python 实现已经把数据校验、异常处理、模型调参与评估流程模块化；后续可以在此基础上加入外部验证、重复交叉验证、特征重要性、校准修正与交互式报告。
+
+\subsection{总结}
+
+总体而言，本文的分析支持一个审慎的结论：在当前样本与当前特征集下，可干预的心理社会因素（尤其孤独与压力）以及抑郁、精神病样体验等症状维度与 SBQ-R 筛查阳性具有较强的判别关联；复杂机器学习模型没有带来统计上稳定、校准上更优的增量；Logistic 回归在交叉验证、校准与可解释性之间取得了较好的平衡。模型的价值在于为筛查分层与需求评估提供可复现的证据，而不是替代临床判断，更不是个体自杀预测器。项目代码、处理后数据与复现说明见 \url{\githuburl}；数据源与许可信息见第 2 节。本文的 Python 实现也表明，面向对象的数据容器、显式异常处理与模块化函数调用能够使分析流程更清晰、更可检查，为后续扩展与复核提供了基础。
+
+\end{document}

@@ -1,0 +1,16 @@
+清洗后样本： 1401 事件： 522 (37.3%)
+训练/测试： 980 421 测试事件： 157
+
+模型性能：
+model_label  cv_auc   auc  auc_ci_low  auc_ci_high  brier  calibration_intercept  calibration_slope  sensitivity  specificity   ppv   npv
+Logistic 回归   0.818 0.819       0.778        0.860  0.166                  0.071              1.106        0.758        0.727 0.623 0.835
+       随机森林   0.812 0.823       0.783        0.864  0.166                  0.078              1.350        0.790        0.686 0.599 0.846
+      梯度提升树   0.803 0.817       0.776        0.857  0.167                  0.087              1.038        0.656        0.814 0.678 0.799
+
+调参最优配置：
+      label                                                                      best_params  cv_auc
+Logistic 回归                                                                 {"clf__C": 0.03}   0.819
+       随机森林                 {"max_depth": 3, "max_features": "sqrt", "min_samples_leaf": 10}   0.813
+      梯度提升树 {"learning_rate": 0.03, "max_depth": 2, "max_iter": 200, "min_samples_leaf": 20}   0.805
+
+输出目录： D:\费戈\研一上\数据科学和人工智能的统计基础\python_final_project
